@@ -1,0 +1,97 @@
+import pandas as pd
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+from sklearn.metrics import accuracy_score, recall_score
+
+# Load dataset
+data = load_breast_cancer()
+
+X = data.data
+y = data.target
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+# Define models
+models = {
+    "Logistic Regression": make_pipeline(
+        StandardScaler(),
+        LogisticRegression(max_iter=5000)
+    ),
+
+    "KNN": make_pipeline(
+        StandardScaler(),
+        KNeighborsClassifier(n_neighbors=5)
+    ),
+
+    "Random Forest": RandomForestClassifier(
+        n_estimators=100,
+        random_state=42
+    )
+}
+
+results = []
+
+# Train and evaluate
+for name, model in models.items():
+
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_test)
+
+    accuracy = accuracy_score(y_test, predictions)
+
+    # Recall for malignant class (label 0)
+    recall = recall_score(
+        y_test,
+        predictions,
+        pos_label=0
+    )
+
+    results.append([
+        name,
+        accuracy,
+        recall
+    ])
+
+# Display comparison table
+df_results = pd.DataFrame(
+    results,
+    columns=["Model", "Accuracy", "Malignant Recall"]
+)
+
+print(df_results)
+
+# Find best model based on malignant recall
+best_name = df_results.loc[
+    df_results["Malignant Recall"].idxmax(), "Model"
+]
+
+best_model = models[best_name]
+
+print("\nBest Model:", best_name)
+
+# 5-fold cross validation
+scores = cross_val_score(
+    best_model,
+    X,
+    y,
+    cv=5,
+    scoring="accuracy"
+)
+
+print("\nCross Validation Scores:", scores)
+print("Average Accuracy:", scores.mean())

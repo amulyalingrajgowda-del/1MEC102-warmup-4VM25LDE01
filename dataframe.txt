@@ -1,0 +1,44 @@
+# Convert dataset into DataFrame
+df = pd.DataFrame(X, columns=data.feature_names)
+
+# Add target column
+df["target"] = y
+
+# Display first five rows
+print("HEAD:")
+print(df.head())
+
+# Dataset information
+print("\nINFO:")
+df.info()
+
+# Statistical description
+print("\nDESCRIPTION:")
+print(df.describe())
+
+# Count target values
+print("\nTARGET VALUE COUNTS:")
+print(df["target"].value_counts())
+
+# Compare mean of five features
+features = [
+    "mean radius",
+    "mean texture",
+    "mean perimeter",
+    "mean area",
+    "mean smoothness"
+]
+
+df["class"] = df["target"].map({
+    0: "Malignant",
+    1: "Benign"
+})
+
+print("\nGROUPBY MEAN:")
+result = df.groupby("class")[features].mean()
+print(result)
+
+# Save result
+result.to_csv("feature_comparison.csv")
+
+print("\nCSV file saved successfully")
